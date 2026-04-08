@@ -1,1 +1,3 @@
 d /var/run/openvpn 0755 root root -
+d /var/run/openvpn-client 0710 root root -
+d /var/run/openvpn-server 0710 root root -
