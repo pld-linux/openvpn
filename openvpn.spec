@@ -1,3 +1,7 @@
+# TODO:
+# - PLD vs upstream systemd units?
+# - upstream dns-updown (which has resolved and resolvconf support) vs update-resolv-conf (with just resolvconf)?
+#
 # Conditional build:
 %bcond_without	pkcs11		# PKCS#11 support
 %bcond_without	tests
@@ -9,7 +13,7 @@ Version:	2.7.1
 Release:	1
 License:	GPL v2
 Group:		Networking/Daemons
-Source0:        https://swupdate.openvpn.org/community/releases/%{name}-%{version}.tar.gz
+Source0:	https://swupdate.openvpn.org/community/releases/%{name}-%{version}.tar.gz
 # Source0-md5:	bec8a86a22304fa70ca6edb5b27c531c
 Source1:	%{name}.init
 Source2:	%{name}.sysconfig
@@ -20,8 +24,11 @@ Source6:	%{name}@.service
 Source7:	%{name}-update-resolv-conf
 Patch0:		%{name}-pam.patch
 URL:		https://www.openvpn.net/
-BuildRequires:	autoconf >= 2.59
+BuildRequires:	autoconf >= 2.60
 BuildRequires:	automake >= 1:1.9
+# -std=c11
+BuildRequires:	gcc >= 6:4.7
+BuildRequires:	libcap-ng-devel
 BuildRequires:	libnl-devel >= 1:3.4.0
 BuildRequires:	libselinux-devel
 BuildRequires:	libtool
@@ -34,12 +41,14 @@ BuildRequires:	pam-devel
 %{?with_pkcs11:BuildRequires:	pkcs11-helper-devel >= 1.11}
 BuildRequires:	pkgconfig
 BuildRequires:	rpmbuild(macros) >= 1.671
+BuildRequires:	sed >= 4.0
 BuildRequires:	systemd-devel >= 1:217
 BuildRequires:	tar >= 1:1.22
 BuildRequires:	xz
 Requires(post,preun):	/sbin/chkconfig
 Requires(post,preun,postun):	systemd-units >= 38
 Requires:	/sbin/ip
+Requires:	libnl >= 1:3.4.0
 Requires:	lz4 >= 1:1.7.1
 Requires:	openssl >= 1.1.0
 %{?with_pkcs11:Requires:	pkcs11-helper >= 1.11}
@@ -140,7 +149,10 @@ Ten pakiet zawiera pliki nagłówkowe do tworzenia wtyczek OpenVPN.
 %setup -q
 %patch -P0 -p1
 
-sed -e 's,/''usr/lib/openvpn,%{_libdir}/%{name},' %{SOURCE7} > contrib/update-resolv-conf
+%{__sed} -e 's,/''usr/lib/openvpn,%{_libexecdir}/%{name},' %{SOURCE7} > contrib/update-resolv-conf
+
+# uses sudo
+%{__sed} -i -e 's/test_scripts += t_net.sh//' tests/Makefile.am
 
 %build
 %{__libtoolize}
@@ -155,14 +167,15 @@ CPPFLAGS="%{rpmcppflags} $(pkg-config --cflags liblz4)"
 	NETSTAT=/bin/netstat \
 	ROUTE=/sbin/route \
 	SYSTEMD_UNIT_DIR=%{systemdunitdir} \
-        TMPFILES_DIR=%{_tmpfilesdir} \
+	TMPFILES_DIR=%{_tmpfilesdir} \
 	ac_cv_nsl_inet_ntoa=no \
 	ac_cv_socket_socket=no \
 	ac_cv_resolv_gethostbyname=no \
-	%{?with_pkcs11:--enable-pkcs11} \
 	--enable-async-push \
 	--enable-dco \
+	%{?with_pkcs11:--enable-pkcs11} \
 	--enable-selinux \
+	--disable-silent-rules \
 	--enable-systemd \
 	--with-crypto-library=openssl
 
@@ -193,7 +206,7 @@ install -p %{SOURCE6} $RPM_BUILD_ROOT%{systemdunitdir}/openvpn@.service
 ln -s /dev/null $RPM_BUILD_ROOT%{systemdunitdir}/openvpn.service
 
 # we use "cp", not "install", not to pull /bin/bash dependency
-cp -p contrib/update-resolv-conf $RPM_BUILD_ROOT%{_libdir}/%{name}
+cp -p contrib/update-resolv-conf $RPM_BUILD_ROOT%{_libexecdir}/%{name}
 
 %{__rm} $RPM_BUILD_ROOT%{_libdir}/%{name}/plugins/*.la
 %{__rm} -r $RPM_BUILD_ROOT%{_docdir}/%{name}
@@ -240,10 +253,12 @@ exit 0
 %{systemdunitdir}/openvpn-client@.service
 %{systemdunitdir}/openvpn-server@.service
 %dir %{_libdir}/%{name}
-%attr(755,root,root) %{_libdir}/%{name}/update-resolv-conf
 %dir %{_libdir}/%{name}/plugins
+%if "%{_libexecdir}" != "%{_libdir}"
 %dir %{_libexecdir}/%{name}
+%endif
 %attr(755,root,root) %{_libexecdir}/%{name}/dns-updown
+%attr(755,root,root) %{_libexecdir}/%{name}/update-resolv-conf
 %{_mandir}/man5/openvpn-examples.5*
 %{_mandir}/man8/openvpn.8*
 %dir /var/run/openvpn
@@ -254,12 +269,12 @@ exit 0
 %files plugin-auth-pam
 %defattr(644,root,root,755)
 %doc src/plugins/auth-pam/README.auth-pam
-%attr(755,root,root) %{_libdir}/%{name}/plugins/openvpn-plugin-auth-pam.so
+%{_libdir}/%{name}/plugins/openvpn-plugin-auth-pam.so
 
 %files plugin-down-root
 %defattr(644,root,root,755)
 %doc src/plugins/down-root/README.down-root
-%attr(755,root,root) %{_libdir}/%{name}/plugins/openvpn-plugin-down-root.so
+%{_libdir}/%{name}/plugins/openvpn-plugin-down-root.so
 
 %files devel
 %defattr(644,root,root,755)
