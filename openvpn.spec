@@ -9,12 +9,12 @@
 Summary:	VPN Daemon
 Summary(pl.UTF-8):	Serwer VPN
 Name:		openvpn
-Version:	2.7.4
+Version:	2.7.5
 Release:	1
 License:	GPL v2
 Group:		Networking/Daemons
 Source0:	https://swupdate.openvpn.org/community/releases/%{name}-%{version}.tar.gz
-# Source0-md5:	7422a4c7eda11d9e1d5c5025f5469e84
+# Source0-md5:	163f1c2c946b32d15c9971219a5bff45
 Source1:	%{name}.init
 Source2:	%{name}.sysconfig
 Source3:	%{name}.tmpfiles
