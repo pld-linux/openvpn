@@ -9,12 +9,12 @@
 Summary:	VPN Daemon
 Summary(pl.UTF-8):	Serwer VPN
 Name:		openvpn
-Version:	2.7.5
+Version:	2.7.6
 Release:	1
 License:	GPL v2
 Group:		Networking/Daemons
 Source0:	https://swupdate.openvpn.org/community/releases/%{name}-%{version}.tar.gz
-# Source0-md5:	163f1c2c946b32d15c9971219a5bff45
+# Source0-md5:	58ec432379200175e4c15894527121c9
 Source1:	%{name}.init
 Source2:	%{name}.sysconfig
 Source3:	%{name}.tmpfiles
@@ -22,7 +22,6 @@ Source4:	%{name}-service-generator
 Source5:	%{name}.target
 Source6:	%{name}@.service
 Source7:	%{name}-update-resolv-conf
-Patch0:		%{name}-pam.patch
 URL:		https://www.openvpn.net/
 BuildRequires:	autoconf >= 2.60
 BuildRequires:	automake >= 1:1.9
@@ -147,7 +146,6 @@ Ten pakiet zawiera pliki nagłówkowe do tworzenia wtyczek OpenVPN.
 
 %prep
 %setup -q
-%patch -P0 -p1
 
 %{__sed} -e 's,/''usr/lib/openvpn,%{_libexecdir}/%{name},' %{SOURCE7} > contrib/update-resolv-conf
 
