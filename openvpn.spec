@@ -9,12 +9,12 @@
 Summary:	VPN Daemon
 Summary(pl.UTF-8):	Serwer VPN
 Name:		openvpn
-Version:	2.7.6
+Version:	2.7.7
 Release:	1
 License:	GPL v2
 Group:		Networking/Daemons
 Source0:	https://swupdate.openvpn.org/community/releases/%{name}-%{version}.tar.gz
-# Source0-md5:	58ec432379200175e4c15894527121c9
+# Source0-md5:	57199727eb49a807e8ba6ed74b00ef5a
 Source1:	%{name}.init
 Source2:	%{name}.sysconfig
 Source3:	%{name}.tmpfiles
@@ -25,6 +25,7 @@ Source7:	%{name}-update-resolv-conf
 URL:		https://www.openvpn.net/
 BuildRequires:	autoconf >= 2.60
 BuildRequires:	automake >= 1:1.9
+%{?with_tests:BuildRequires:	cmocka-devel}
 # -std=c11
 BuildRequires:	gcc >= 6:4.7
 BuildRequires:	libcap-ng-devel
@@ -42,13 +43,11 @@ BuildRequires:	pkgconfig
 BuildRequires:	rpmbuild(macros) >= 1.671
 BuildRequires:	sed >= 4.0
 BuildRequires:	systemd-devel >= 1:217
-BuildRequires:	tar >= 1:1.22
-BuildRequires:	xz
 Requires(post,preun):	/sbin/chkconfig
 Requires(post,preun,postun):	systemd-units >= 38
 Requires:	/sbin/ip
 Requires:	libnl >= 1:3.4.0
-Requires:	lz4 >= 1:1.7.1
+Requires:	lz4-libs >= 1:1.7.1
 Requires:	openssl >= 1.1.0
 %{?with_pkcs11:Requires:	pkcs11-helper >= 1.11}
 Requires:	rc-scripts >= 0.4.3.0
