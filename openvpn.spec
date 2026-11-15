@@ -9,12 +9,12 @@
 Summary:	VPN Daemon
 Summary(pl.UTF-8):	Serwer VPN
 Name:		openvpn
-Version:	2.7.8
+Version:	2.7.9
 Release:	1
 License:	GPL v2
 Group:		Networking/Daemons
 Source0:	https://swupdate.openvpn.org/community/releases/%{name}-%{version}.tar.gz
-# Source0-md5:	24a6ccd5aa034df9e91618f3fee58818
+# Source0-md5:	f5cc29a4793b71e043848059329f07c2
 Source1:	%{name}.init
 Source2:	%{name}.sysconfig
 Source3:	%{name}.tmpfiles
@@ -24,7 +24,7 @@ Source6:	%{name}@.service
 Source7:	%{name}-update-resolv-conf
 URL:		https://www.openvpn.net/
 BuildRequires:	autoconf >= 2.60
-BuildRequires:	automake >= 1:1.9
+BuildRequires:	automake >= 1:1.16
 %{?with_tests:BuildRequires:	cmocka-devel}
 # -std=c11
 BuildRequires:	gcc >= 6:4.7
@@ -236,7 +236,7 @@ exit 0
 
 %files
 %defattr(644,root,root,755)
-%doc AUTHORS COPYING ChangeLog Changes.rst PORTS README* doc/management-notes.txt sample/sample-{config-files,keys,scripts}
+%doc AUTHORS COPYING ChangeLog Changes.md PORTS README* doc/management-notes.txt sample/sample-{config-files,keys,scripts}
 %dir %{_sysconfdir}/openvpn
 %config(noreplace) %verify(not md5 mtime size) /etc/sysconfig/%{name}
 %attr(755,root,root) %{_sbindir}/openvpn
